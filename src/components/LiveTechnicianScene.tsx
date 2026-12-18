@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 type StationMode = "laptop-pc" | "cctv" | "printer" | "ac-repair" | "ac";
 
 const MODE_LABELS: { id: StationMode; label: string }[] = [
-  { id: "laptop-pc", label: "Laptop & PC" },
+  { id: "laptop-pc", label: "Perbaikan Laptop & PC" },
   { id: "cctv", label: "Pemasangan CCTV" },
   { id: "printer", label: "Perbaikan Printer" },
   { id: "ac-repair", label: "Perbaikan AC" },
@@ -42,22 +42,44 @@ export function LiveTechnicianScene() {
     const activeBtn = tabBtnRefs.current[mode];
     if (!tabsEl || !gliderEl || !activeBtn) return;
 
+    let rafId = 0;
+
     const syncGlider = () => {
-      gliderEl.style.width = `${activeBtn.offsetWidth}px`;
-      gliderEl.style.height = `${activeBtn.offsetHeight}px`;
-      gliderEl.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
+      const tabsRect = tabsEl.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      const x = btnRect.left - tabsRect.left - tabsEl.clientLeft;
+      const y = btnRect.top - tabsRect.top - tabsEl.clientTop;
+      gliderEl.style.width = `${btnRect.width}px`;
+      gliderEl.style.height = `${btnRect.height}px`;
+      gliderEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     };
 
-    syncGlider();
+    const scheduleSync = () => {
+      window.cancelAnimationFrame(rafId);
+      syncGlider();
+      rafId = window.requestAnimationFrame(syncGlider);
+    };
+
+    scheduleSync();
     if (!gliderReady) {
       setGliderReady(true);
     }
 
+    document.fonts?.ready.then(scheduleSync).catch(() => {});
+    window.addEventListener("resize", scheduleSync);
+
+    let ro: ResizeObserver | null = null;
     if ("ResizeObserver" in window) {
-      const ro = new ResizeObserver(syncGlider);
+      ro = new ResizeObserver(scheduleSync);
       ro.observe(tabsEl);
-      return () => ro.disconnect();
+      ro.observe(activeBtn);
     }
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", scheduleSync);
+      ro?.disconnect();
+    };
   }, [mode, gliderReady]);
 
   // Run section entrance only once on initial mount, never on tab click
@@ -576,7 +598,7 @@ export function LiveTechnicianScene() {
   > = {
     "laptop-pc": [
       {
-        label: "Workshop Laptop & PC",
+        label: "Tahap Eksekusi",
         value: [
           "1. Lepas Kabel Daya & Baterai Laptop",
           "2. Ganti Keyboard Rusak dengan Unit Baru",
@@ -591,7 +613,7 @@ export function LiveTechnicianScene() {
     ],
     cctv: [
       {
-        label: "Instalasi Kamera CCTV",
+        label: "Tahap Eksekusi",
         value: [
           "1. Pasang & Kencangkan Kamera di Dinding",
           "2. Sambung Kabel & Atur Sudut Pantau",
@@ -606,7 +628,7 @@ export function LiveTechnicianScene() {
     ],
     printer: [
       {
-        label: "Servis Printer Inkjet",
+        label: "Tahap Eksekusi",
         value: [
           "1. Buka Penutup & Cek Selang Tersumbat",
           "2. Bersihkan Head & Alirkan Tinta CMYK",

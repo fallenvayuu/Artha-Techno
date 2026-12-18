@@ -908,7 +908,7 @@ export function AcRepairWorkshopTab() {
       {/* Synced 3 Info Cards */}
       <div className="workshop-telemetry">
         <div className="telemetry-card">
-          <span className="telemetry-label">Workshop Perbaikan AC</span>
+          <span className="telemetry-label">Tahap Eksekusi</span>
           <strong className="telemetry-value">{currentPhase.stepText}</strong>
         </div>
         <div className="telemetry-card">

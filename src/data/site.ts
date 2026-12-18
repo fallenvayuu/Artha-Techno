@@ -40,7 +40,7 @@ export const OPERATING_SCHEDULE = {
 };
 
 export const NAV_LINKS: NavLinkItem[] = [
-  { href: "#workshop", label: "Workshop" },
+  { href: "#workshop", label: "Standar Operasional Prosedur" },
   { href: "#layanan", label: "Layanan" },
   { href: "#cara-order", label: "Cara Order" },
 ];

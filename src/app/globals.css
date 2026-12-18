@@ -419,6 +419,7 @@ header.top .wrap {
   z-index: 1;
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   min-height: 44px;
   padding: 8px 14px;
   border-radius: 999px;
@@ -975,7 +976,6 @@ header.top .wrap {
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.16);
   max-width: 100%;
-  contain: layout style;
 }
 
 .tab-glider {
@@ -1485,7 +1485,7 @@ footer .wrap {
   justify-content: space-between;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .top-nav,
   .top-desktop-cta {
     display: none;
