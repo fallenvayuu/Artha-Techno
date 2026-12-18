@@ -917,7 +917,7 @@ export function AcRepairWorkshopTab() {
         </div>
         <div className="telemetry-card">
           <span className="telemetry-label">Status Simulasi</span>
-          <strong className="telemetry-value">Live Workshop • 10 Detik</strong>
+          <strong className="telemetry-value">Animasi Eksekusi • 10 Detik</strong>
           <div className="ac-progress-track" aria-hidden="true">
             <div ref={progressRef} className="ac-progress-fill" />
           </div>

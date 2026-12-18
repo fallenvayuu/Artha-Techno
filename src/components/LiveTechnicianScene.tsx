@@ -587,7 +587,7 @@ export function LiveTechnicianScene() {
         label: "Peralatan Meja Kerja",
         value: "Mat Biru, Obeng, Pinset, Solder & Mikroskop",
       },
-      { label: "Status Simulasi", value: "Live Workshop • 10 Detik" },
+      { label: "Animasi", value: "Animasi Eksekusi • 10 Detik" },
     ],
     cctv: [
       {
@@ -602,7 +602,7 @@ export function LiveTechnicianScene() {
         label: "Perekam DVR & Kamera",
         value: "Bullet & Dome • 4 Channel Aktif",
       },
-      { label: "Status Simulasi", value: "Live Workshop • 10 Detik" },
+      { label: "Animasi", value: "Animasi Eksekusi • 10 Detik" },
     ],
     printer: [
       {
@@ -617,7 +617,7 @@ export function LiveTechnicianScene() {
         label: "Botol & Alat Meja Servis",
         value: "Tinta CMYK, Pinset, Obeng & Kain Bersih",
       },
-      { label: "Status Simulasi", value: "Live Workshop • 10 Detik" },
+      { label: "Animasi", value: "Animasi Eksekusi • 10 Detik" },
     ],
   };
 
@@ -629,7 +629,7 @@ export function LiveTechnicianScene() {
       <div className="workshop-topbar">
         <div className="live-pill">
           <span className="live-dot" aria-hidden="true" />
-          <span>LIVE WORKSHOP</span>
+          <span>ANIMASI EKSEKUSI</span>
         </div>
 
         <div

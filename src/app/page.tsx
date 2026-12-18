@@ -98,7 +98,7 @@ export default function HomePage() {
         <section className="workshop-section" id="workshop">
           <div className="wrap">
             <p className="eyebrow" data-scroll-fade>
-              Ruang kerja teknisi
+              Standar Operasional Prosedur
             </p>
             <SplitTextReveal
               as="h2"
@@ -215,7 +215,7 @@ export default function HomePage() {
       <footer>
         <div className="wrap">
           <span>© 2026 Artha Techno.</span>
-          <span>Service laptop, komputer, printer; pemasangan CCTV dan AC</span>
+          <span>Service laptop, komputer, printer, pemasangan CCTV dan AC</span>
         </div>
       </footer>
     </div>
