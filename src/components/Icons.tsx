@@ -129,6 +129,15 @@ export function ServiceIcon({ id }: { id: ServiceId }) {
           <path d="M18 8l3-1.5v6L18 11M9 13v4M5 20h8" />
         </svg>
       );
+    case "ac-repair":
+      return (
+        <svg {...shared}>
+          <rect x="3" y="4" width="18" height="7" rx="1.5" />
+          <path d="M7 8h6M16.5 8h.01" />
+          <path d="M8.5 14.5l3 3M14.5 14.5l-6 6" />
+          <circle cx="15.5" cy="18.5" r="2" />
+        </svg>
+      );
     case "ac":
       return (
         <svg {...shared}>

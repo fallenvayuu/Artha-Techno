@@ -3,28 +3,32 @@
 import { memo, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { AcInstallWorkshopTab } from "@/components/AcInstallWorkshopTab";
+import { AcRepairWorkshopTab } from "@/components/AcRepairWorkshopTab";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type StationMode = "laptop-pc" | "cctv" | "printer" | "ac";
+type StationMode = "laptop-pc" | "cctv" | "printer" | "ac-repair" | "ac";
 
 const MODE_LABELS: { id: StationMode; label: string }[] = [
   { id: "laptop-pc", label: "Laptop & PC" },
   { id: "cctv", label: "Pemasangan CCTV" },
   { id: "printer", label: "Perbaikan Printer" },
+  { id: "ac-repair", label: "Perbaikan AC" },
   { id: "ac", label: "Pemasangan AC" },
 ];
 
 export function LiveTechnicianScene() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<StationMode>("laptop-pc");
-  const [acScene, setAcScene] = useState(0);
   const [lpScene, setLpScene] = useState(0);
   const [cctvScene, setCctvScene] = useState(0);
   const [prScene, setPrScene] = useState(0);
 
   // Run section entrance only once on initial mount, never on tab click
   useEffect(() => {
+    if (mode === "ac-repair" || mode === "ac") return;
+
     const root = containerRef.current;
     if (!root) return;
 
@@ -61,6 +65,8 @@ export function LiveTechnicianScene() {
   }, []);
 
   useEffect(() => {
+    if (mode === "ac-repair" || mode === "ac") return;
+
     const root = containerRef.current;
     if (!root) return;
 
@@ -493,137 +499,6 @@ export function LiveTechnicianScene() {
           );
       }
 
-      // AC 10-second 3-scene workshop storyboard
-      const acCamera = root.querySelector<HTMLElement>("[data-ac-camera]");
-      if (acCamera) {
-        const acTl = gsap.timeline({ repeat: -1 });
-        activeAnims.push(acTl);
-
-        // Continuous slow camera zoom-in across 0-10s
-        acTl.fromTo(
-          "[data-ac-camera]",
-          { scale: 1 },
-          {
-            scale: 1.06,
-            duration: 10,
-            ease: "none",
-            transformOrigin: "50% 42%",
-          },
-          0
-        );
-
-        // Initial states at t=0
-        acTl
-          .call(() => setAcScene(0), [], 0)
-          .set("[data-ac-inst-back]", { opacity: 1 }, 0)
-          .set("[data-ac-inst-front]", { opacity: 0 }, 0)
-          .set("[data-ac-point-arm]", { rotation: 0, transformOrigin: "10% 80%" }, 0)
-          .set("[data-ac-breaker-glow]", { opacity: 0.25 }, 0)
-          .set("[data-ac-panel-closed]", { opacity: 0, y: -22 }, 0)
-          .set("[data-ac-panel-open]", { opacity: 1, y: 0 }, 0)
-          .set("[data-ac-filter-held]", { opacity: 0, x: 0, y: 0, scale: 1 }, 0)
-          .set("[data-ac-filter-slot]", { opacity: 1 }, 0)
-          .set("[data-ac-dust]", { opacity: 0.9, x: 0, y: 0, scale: 1 }, 0)
-          .set("[data-ac-brush]", { opacity: 0, x: 0, y: 0, rotation: 0 }, 0)
-          .set("[data-ac-thumbsup]", { opacity: 0, scale: 0.6 }, 0)
-
-          // SCENE 1 (0 - 3s): Point to switched-off circuit breaker, then turn forward to explain
-          .to(
-            "[data-ac-point-arm]",
-            { rotation: -12, duration: 0.6, ease: "power2.out" },
-            0.2
-          )
-          .to(
-            "[data-ac-breaker-glow]",
-            { opacity: 0.95, duration: 0.4, repeat: 2, yoyo: true },
-            0.4
-          )
-          // Instructor turns to face camera (1.5s)
-          .to("[data-ac-inst-back]", { opacity: 0, duration: 0.35 }, 1.5)
-          .to("[data-ac-inst-front]", { opacity: 1, duration: 0.35 }, 1.55)
-          .to(
-            "[data-ac-explain-hand]",
-            {
-              rotation: -14,
-              duration: 0.45,
-              repeat: 2,
-              yoyo: true,
-              ease: "sine.inOut",
-              transformOrigin: "20% 80%",
-            },
-            1.7
-          )
-
-          // SCENE 2 (3 - 7s): Remove blue air filter, show it to participants, gently brush off dust
-          .call(() => setAcScene(1), [], 3.0)
-          .set("[data-ac-filter-slot]", { opacity: 0.15 }, 3.0)
-          .set("[data-ac-filter-held]", { opacity: 1, x: -120, y: -160, scale: 0.92 }, 3.0)
-          .to(
-            "[data-ac-filter-held]",
-            {
-              x: 0,
-              y: 0,
-              scale: 1.08,
-              duration: 0.85,
-              ease: "power2.out",
-            },
-            3.05
-          )
-          // Brush appears & gently sweeps off dust (4.1 - 6.8s)
-          .to("[data-ac-brush]", { opacity: 1, duration: 0.3 }, 4.0)
-          .to(
-            "[data-ac-brush]",
-            {
-              x: 56,
-              rotation: 12,
-              duration: 0.45,
-              repeat: 4,
-              yoyo: true,
-              ease: "sine.inOut",
-              transformOrigin: "50% 50%",
-            },
-            4.25
-          )
-          .to(
-            "[data-ac-dust]",
-            {
-              opacity: 0,
-              y: 26,
-              x: 18,
-              scale: 0.4,
-              duration: 1.5,
-              stagger: 0.18,
-              ease: "power1.out",
-            },
-            4.5
-          )
-          .to("[data-ac-brush]", { opacity: 0, duration: 0.3 }, 6.5)
-
-          // SCENE 3 (7 - 10s): Reinstall clean filter, close panel, thumbs up, participants applaud
-          .call(() => setAcScene(2), [], 7.0)
-          .to(
-            "[data-ac-filter-held]",
-            {
-              x: -120,
-              y: -160,
-              scale: 0.92,
-              duration: 0.75,
-              ease: "power2.inOut",
-            },
-            7.0
-          )
-          .set("[data-ac-filter-held]", { opacity: 0 }, 7.75)
-          .set("[data-ac-filter-slot]", { opacity: 1 }, 7.75)
-          // Close front AC panel smoothly
-          .to("[data-ac-panel-open]", { opacity: 0, y: 12, duration: 0.45 }, 7.85)
-          .to("[data-ac-panel-closed]", { opacity: 1, y: 0, duration: 0.45 }, 7.9)
-          // Thumbs up
-          .to(
-            "[data-ac-thumbsup]",
-            { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)" },
-            8.35
-          );
-      }
     }, containerRef);
 
     if ("IntersectionObserver" in window && activeAnims.length) {
@@ -651,7 +526,7 @@ export function LiveTechnicianScene() {
   }, [mode]);
 
   const telemetryByMode: Record<
-    StationMode,
+    "laptop-pc" | "cctv" | "printer",
     [
       { label: string; value: string },
       { label: string; value: string },
@@ -703,24 +578,10 @@ export function LiveTechnicianScene() {
       },
       { label: "Status Simulasi", value: "Live Workshop • 10 Detik" },
     ],
-    ac: [
-      {
-        label: "Workshop Pembersihan AC",
-        value: [
-          "1. Matikan MCB & Cek Keamanan Listrik",
-          "2. Lepas & Bersihkan Filter Udara Biru",
-          "3. Pasang Kembali & Tutup Panel Rapi",
-        ][acScene],
-      },
-      {
-        label: "Unit Outdoor & Pipa",
-        value: "MCB OFF • Pipa Tembaga Terhubung",
-      },
-      { label: "Status Simulasi", value: "Live Workshop • 10 Detik" },
-    ],
   };
 
-  const cards = telemetryByMode[mode];
+  const cards =
+    mode === "ac-repair" || mode === "ac" ? null : telemetryByMode[mode];
 
   return (
     <div ref={containerRef} className="workshop-glass">
@@ -750,21 +611,28 @@ export function LiveTechnicianScene() {
         </div>
       </div>
 
-      <div className="workshop-stage">
-        {mode === "laptop-pc" && <LaptopPcStage />}
-        {mode === "cctv" && <CctvStage />}
-        {mode === "printer" && <PrinterStage />}
-        {mode === "ac" && <AcStage />}
-      </div>
-
-      <div className="workshop-telemetry">
-        {cards.map((card) => (
-          <div key={card.label} className="telemetry-card">
-            <span className="telemetry-label">{card.label}</span>
-            <strong className="telemetry-value">{card.value}</strong>
+      {mode === "ac-repair" ? (
+        <AcRepairWorkshopTab />
+      ) : mode === "ac" ? (
+        <AcInstallWorkshopTab />
+      ) : (
+        <>
+          <div className="workshop-stage">
+            {mode === "laptop-pc" && <LaptopPcStage />}
+            {mode === "cctv" && <CctvStage />}
+            {mode === "printer" && <PrinterStage />}
           </div>
-        ))}
-      </div>
+
+          <div className="workshop-telemetry">
+            {cards?.map((card) => (
+              <div key={card.label} className="telemetry-card">
+                <span className="telemetry-label">{card.label}</span>
+                <strong className="telemetry-value">{card.value}</strong>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -1972,449 +1840,6 @@ const PrinterStage = memo(function PrinterStage() {
                     <rect x="6" y="0" width="16" height="10" rx="2" fill="#334155" />
                     <rect x="0" y="10" width="28" height="70" rx="6" fill="#0F172A" stroke="#94A3B8" strokeWidth="1.8" />
                     <rect x="4" y="22" width="20" height="50" rx="3" fill="#334155" />
-                  </g>
-                </g>
-              </g>
-            </g>
-          </svg>
-  );
-});
-
-const AcStage = memo(function AcStage() {
-  return (
-          <svg
-            viewBox="0 0 960 540"
-            role="img"
-            aria-label="Animasi 2D flat vector live workshop pembersihan dan pemasangan AC Artha Techno"
-            className="workshop-svg"
-          >
-            <defs>
-              <linearGradient id="acRoomBg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#0D2226" />
-                <stop offset="55%" stopColor="#0A1B1E" />
-                <stop offset="100%" stopColor="#071316" />
-              </linearGradient>
-              <radialGradient id="acSoftLight" cx="0.38" cy="0.22" r="0.65">
-                <stop offset="0%" stopColor="#5EE0CF" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="#0D2226" stopOpacity="0" />
-              </radialGradient>
-              <linearGradient id="headlampCone" x1="0" y1="0.5" x2="1" y2="0.5">
-                <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="#5EE0CF" stopOpacity="0" />
-              </linearGradient>
-              <clipPath id="acFrameClip">
-                <rect x="0" y="0" width="960" height="540" rx="20" />
-              </clipPath>
-            </defs>
-
-            <g clipPath="url(#acFrameClip)">
-              {/* Camera Zoom Group (0-10s slow zoom-in) */}
-              <g data-ac-camera>
-                {/* Dark Teal Wall + Soft Lighting */}
-                <rect x="0" y="0" width="960" height="540" fill="url(#acRoomBg)" />
-                <rect x="0" y="0" width="960" height="540" fill="url(#acSoftLight)" />
-                <rect x="0" y="0" width="960" height="36" fill="#0A181B" />
-                <line
-                  x1="0"
-                  y1="36"
-                  x2="960"
-                  y2="36"
-                  stroke="rgba(94,224,207,0.16)"
-                  strokeWidth="2"
-                />
-
-                {/* Wall-Mounted Split AC Unit (Left-Center) */}
-                <g transform="translate(96, 64)">
-                  <rect
-                    x="6"
-                    y="12"
-                    width="394"
-                    height="134"
-                    rx="14"
-                    fill="rgba(0,0,0,0.38)"
-                  />
-                  {/* Main Chassis */}
-                  <rect
-                    x="0"
-                    y="12"
-                    width="388"
-                    height="128"
-                    rx="12"
-                    fill="#E2E8F0"
-                    stroke="#CBD5E1"
-                    strokeWidth="2"
-                  />
-                  {/* Inner Evaporator & Filter Bay */}
-                  <rect x="18" y="24" width="302" height="68" rx="6" fill="#0F172A" />
-
-                  {/* Removable Blue Air Filter inside AC Slot */}
-                  <g data-ac-filter-slot>
-                    <rect
-                      x="24"
-                      y="30"
-                      width="142"
-                      height="56"
-                      rx="4"
-                      fill="#145374"
-                      stroke="#5EE0CF"
-                      strokeOpacity="0.6"
-                    />
-                    <path
-                      d="M24 44 H166 M24 58 H166 M24 72 H166 M52 30 V86 M80 30 V86 M108 30 V86 M136 30 V86"
-                      stroke="#5EE0CF"
-                      strokeOpacity="0.35"
-                      strokeWidth="1.2"
-                    />
-                  </g>
-                  {/* Second Filter (stays in bay) */}
-                  <rect
-                    x="176"
-                    y="30"
-                    width="138"
-                    height="56"
-                    rx="4"
-                    fill="#145374"
-                    stroke="#5EE0CF"
-                    strokeOpacity="0.55"
-                  />
-                  <path
-                    d="M176 44 H314 M176 58 H314 M176 72 H314 M204 30 V86 M232 30 V86 M260 30 V86 M288 30 V86"
-                    stroke="#5EE0CF"
-                    strokeOpacity="0.3"
-                    strokeWidth="1.2"
-                  />
-
-                  {/* Right Indicator Panel (Switched Off) */}
-                  <rect x="332" y="26" width="42" height="64" rx="6" fill="#1E293B" />
-                  <circle cx="353" cy="48" r="4" fill="#475569" />
-                  <rect x="342" y="64" width="22" height="10" rx="2" fill="#334155" />
-
-                  {/* Turquoise Accent Trim & Bottom Vent */}
-                  <rect x="14" y="98" width="360" height="6" rx="3" fill="#14B8A6" />
-                  <rect x="22" y="112" width="344" height="16" rx="4" fill="#1E293B" />
-                  <rect x="28" y="117" width="332" height="6" rx="3" fill="#94A3B8" />
-
-                  {/* Open Front Panel (Scenes 1-2) */}
-                  <g data-ac-panel-open>
-                    <path
-                      d="M-4 20 L392 20 L382 -6 L6 -6 Z"
-                      fill="#F8FAFC"
-                      stroke="#CBD5E1"
-                      strokeWidth="1.8"
-                    />
-                  </g>
-
-                  {/* Closed Front Panel (Scene 3) */}
-                  <g data-ac-panel-closed>
-                    <rect
-                      x="0"
-                      y="12"
-                      width="388"
-                      height="92"
-                      rx="12"
-                      fill="#F8FAFC"
-                      stroke="#CBD5E1"
-                      strokeWidth="2"
-                    />
-                    <line
-                      x1="18"
-                      y1="82"
-                      x2="370"
-                      y2="82"
-                      stroke="#14B8A6"
-                      strokeWidth="4"
-                    />
-                  </g>
-                </g>
-
-                {/* Copper Pipes Connecting Indoor AC to Switched-Off Outdoor Unit */}
-                <path
-                  d="M484 144 H676 V202"
-                  fill="none"
-                  stroke="#D98A4E"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M484 158 H660 V202"
-                  fill="none"
-                  stroke="#94A3B8"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-
-                {/* Switched-Off Circuit Breaker (MCB Box) */}
-                <g transform="translate(536, 86)">
-                  <rect
-                    x="-4"
-                    y="-4"
-                    width="68"
-                    height="94"
-                    rx="10"
-                    fill="none"
-                    stroke="#5EE0CF"
-                    strokeWidth="2.5"
-                    data-ac-breaker-glow
-                  />
-                  <rect
-                    x="0"
-                    y="0"
-                    width="60"
-                    height="86"
-                    rx="8"
-                    fill="#1E293B"
-                    stroke="rgba(94,224,207,0.4)"
-                    strokeWidth="1.5"
-                  />
-                  <text
-                    x="30"
-                    y="19"
-                    textAnchor="middle"
-                    fill="#94A3B8"
-                    fontSize="10"
-                    fontFamily="var(--font-body)"
-                    fontWeight="700"
-                  >
-                    MCB
-                  </text>
-                  <rect x="16" y="26" width="28" height="32" rx="4" fill="#0F172A" />
-                  {/* Breaker Switch in OFF (Down) Position */}
-                  <rect x="20" y="42" width="20" height="12" rx="3" fill="#EF4444" />
-                  <text
-                    x="30"
-                    y="75"
-                    textAnchor="middle"
-                    fill="#F87171"
-                    fontSize="11"
-                    fontFamily="var(--font-body)"
-                    fontWeight="700"
-                  >
-                    OFF
-                  </text>
-                </g>
-
-                {/* Switched-Off Outdoor Unit (Right) */}
-                <g transform="translate(646, 174)">
-                  <rect
-                    x="0"
-                    y="0"
-                    width="250"
-                    height="182"
-                    rx="16"
-                    fill="#CBD5E1"
-                    stroke="#94A3B8"
-                    strokeWidth="2"
-                  />
-                  <circle
-                    cx="96"
-                    cy="91"
-                    r="62"
-                    fill="#0F172A"
-                    stroke="#475569"
-                    strokeWidth="4"
-                  />
-                  {/* Stationary Fan (Switched Off) */}
-                  <g transform="translate(96, 91)">
-                    <path
-                      d="M0,-46 L12,-11 L46,0 L11,12 L0,46 L-12,11 L-46,0 L-11,-12 Z"
-                      fill="#475569"
-                    />
-                  </g>
-                  <rect x="176" y="28" width="54" height="126" rx="10" fill="#1E293B" />
-                  <circle cx="203" cy="64" r="7" fill="#EF4444" />
-                  <text
-                    x="203"
-                    y="94"
-                    textAnchor="middle"
-                    fill="#94A3B8"
-                    fontSize="10"
-                    fontFamily="var(--font-body)"
-                    fontWeight="700"
-                  >
-                    POWER
-                  </text>
-                  <text
-                    x="203"
-                    y="112"
-                    textAnchor="middle"
-                    fill="#F87171"
-                    fontSize="12"
-                    fontFamily="var(--font-body)"
-                    fontWeight="700"
-                  >
-                    OFF
-                  </text>
-                </g>
-
-                {/* Workshop Floor */}
-                <rect x="0" y="458" width="960" height="82" fill="#071316" />
-                <line
-                  x1="0"
-                  y1="458"
-                  x2="960"
-                  y2="458"
-                  stroke="rgba(94,224,207,0.18)"
-                  strokeWidth="2"
-                />
-
-                {/* TECHNICIAN INSTRUCTOR */}
-                <g transform="translate(410, 210)">
-                  {/* Grounded Legs */}
-                  <rect x="-46" y="202" width="34" height="106" rx="12" fill="#0F172A" />
-                  <rect x="12" y="202" width="34" height="106" rx="12" fill="#0F172A" />
-                  <rect x="-52" y="296" width="44" height="16" rx="7" fill="#1E293B" />
-                  <rect x="8" y="296" width="44" height="16" rx="7" fill="#1E293B" />
-
-                  {/* Variant A: Back to Camera (Scene 1a: pointing to circuit breaker) */}
-                  <g data-ac-inst-back>
-                    <g data-ac-point-arm>
-                      <path
-                        d="M52 58 Q98 18 134 -62"
-                        fill="none"
-                        stroke="#0E5E8A"
-                        strokeWidth="22"
-                        strokeLinecap="round"
-                      />
-                      <circle cx="136" cy="-66" r="9" fill="#D8A986" />
-                    </g>
-                    <path
-                      d="M-58 54 Q0 36 58 54 L68 210 L-68 210 Z"
-                      fill="#0E5E8A"
-                      stroke="rgba(94,224,207,0.2)"
-                    />
-                    <path d="M-22 44 Q0 60 22 44 L14 32 L-14 32 Z" fill="#094263" />
-                    <circle cx="0" cy="10" r="24" fill="#D8A986" />
-                    <path d="M-22 14 Q0 28 22 14 L22 24 Q0 34 -22 24 Z" fill="#1E293B" />
-                    {/* Yellow Helmet + Rear Headlamp Strap */}
-                    <path d="M-30 8 Q-30 -28 0 -28 Q30 -28 30 8 Z" fill="#FACC15" />
-                    <rect x="-34" y="4" width="68" height="8" rx="4" fill="#EAB308" />
-                    <path
-                      d="M-28 -4 Q0 4 28 -4"
-                      fill="none"
-                      stroke="#1E293B"
-                      strokeWidth="5"
-                    />
-                  </g>
-
-                  {/* Variant B: Turned Toward Participants (Scenes 1b, 2, 3) */}
-                  <g data-ac-inst-front>
-                    <path
-                      d="M-58 54 Q0 36 58 54 L68 210 L-68 210 Z"
-                      fill="#0E5E8A"
-                      stroke="rgba(94,224,207,0.2)"
-                    />
-                    {/* Turquoise Pocket Badge */}
-                    <rect x="18" y="84" width="22" height="14" rx="4" fill="#5EE0CF" opacity="0.85" />
-
-                    {/* Explain Arm (Scene 1b) */}
-                    <g data-ac-explain-hand>
-                      <path
-                        d="M52 64 Q86 90 96 112"
-                        fill="none"
-                        stroke="#0C5278"
-                        strokeWidth="20"
-                        strokeLinecap="round"
-                      />
-                      <circle cx="98" cy="115" r="9" fill="#D8A986" />
-                    </g>
-
-                    {/* Left Supporting Arm */}
-                    <path
-                      d="M-52 64 Q-78 96 -52 120"
-                      fill="none"
-                      stroke="#0C5278"
-                      strokeWidth="20"
-                      strokeLinecap="round"
-                    />
-                    <circle cx="-48" cy="122" r="9" fill="#D8A986" />
-
-                    {/* Head + Safety Goggles + Yellow Helmet with Headlamp */}
-                    <rect x="-10" y="24" width="20" height="20" rx="6" fill="#C99672" />
-                    <circle cx="0" cy="10" r="24" fill="#D8A986" />
-                    {/* Safety Goggles */}
-                    <rect
-                      x="-20"
-                      y="2"
-                      width="18"
-                      height="11"
-                      rx="4"
-                      fill="rgba(94,224,207,0.38)"
-                      stroke="#0F172A"
-                      strokeWidth="2"
-                    />
-                    <rect
-                      x="2"
-                      y="2"
-                      width="18"
-                      height="11"
-                      rx="4"
-                      fill="rgba(94,224,207,0.38)"
-                      stroke="#0F172A"
-                      strokeWidth="2"
-                    />
-                    <line x1="-2" y1="7" x2="2" y2="7" stroke="#0F172A" strokeWidth="2" />
-                    {/* Smile */}
-                    <path
-                      d="M-7 21 Q0 27 7 21"
-                      fill="none"
-                      stroke="#7C4D30"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    />
-                    {/* Yellow Helmet + Glowing Headlamp */}
-                    <path d="M-29 2 Q-28 -30 0 -30 Q28 -30 29 2 Z" fill="#FACC15" />
-                    <rect x="-33" y="-2" width="66" height="8" rx="4" fill="#EAB308" />
-                    <rect x="-11" y="-22" width="22" height="12" rx="4" fill="#1E293B" />
-                    <circle cx="0" cy="-16" r="4" fill="#FEF08A" />
-                    <polygon points="-8,-16 8,-16 32,-56 -32,-56" fill="url(#headlampCone)" opacity="0.55" />
-
-                    {/* Thumbs Up Gesture (Scene 3) */}
-                    <g transform="translate(86, 62)">
-                      <g data-ac-thumbsup>
-                        <circle cx="0" cy="0" r="18" fill="rgba(15, 122, 65, 0.9)" stroke="#5EE0CF" strokeWidth="2" />
-                        <path
-                          d="M-4 6 V-2 C-4 -6 -1 -9 1 -9 C3 -9 3 -6 3 -3 H7 C9 -3 10 -1 10 1 L8 7 C8 8 6 9 4 9 H-4 Z"
-                          fill="#FFFFFF"
-                        />
-                      </g>
-                    </g>
-                  </g>
-
-                  {/* Held Blue Air Filter + Dust Particles + Brush (Scene 2, chest height below goggles) */}
-                  <g transform="translate(-71, 96)">
-                    <g data-ac-filter-held>
-                      <rect
-                        x="0"
-                        y="0"
-                        width="142"
-                        height="56"
-                        rx="6"
-                        fill="#145374"
-                        stroke="#5EE0CF"
-                        strokeWidth="2"
-                      />
-                      <path
-                        d="M0 14 H142 M0 28 H142 M0 42 H142 M28 0 V56 M56 0 V56 M84 0 V56 M112 0 V56"
-                        stroke="#5EE0CF"
-                        strokeOpacity="0.45"
-                        strokeWidth="1.4"
-                      />
-                      {/* Dust Specks */}
-                      <circle cx="34" cy="18" r="3.5" fill="#CBD5E1" data-ac-dust />
-                      <circle cx="62" cy="34" r="4" fill="#94A3B8" data-ac-dust />
-                      <circle cx="88" cy="20" r="3" fill="#CBD5E1" data-ac-dust />
-                      <circle cx="106" cy="38" r="3.5" fill="#94A3B8" data-ac-dust />
-
-                      {/* Cleaning Brush */}
-                      <g transform="translate(22, -14)">
-                        <g data-ac-brush>
-                          <rect x="0" y="0" width="44" height="10" rx="4" fill="#FACC15" />
-                          <rect x="6" y="10" width="32" height="12" rx="2" fill="#E2E8F0" />
-                        </g>
-                      </g>
-                    </g>
                   </g>
                 </g>
               </g>

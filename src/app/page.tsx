@@ -111,7 +111,7 @@ export default function HomePage() {
             <p className="eyebrow" data-scroll-fade>
               Layanan
             </p>
-            <SplitTextReveal as="h2" text="Lima layanan utama" />
+            <SplitTextReveal as="h2" text="Enam layanan utama" />
             <div className="grid" data-services-grid>
               {SERVICES.map((service) => (
                 <article

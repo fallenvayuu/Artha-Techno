@@ -1,4 +1,10 @@
-export type ServiceId = "laptop" | "desktop" | "printer" | "cctv" | "ac";
+export type ServiceId =
+  | "laptop"
+  | "desktop"
+  | "printer"
+  | "cctv"
+  | "ac-repair"
+  | "ac";
 
 export interface ServiceItem {
   id: ServiceId;
@@ -64,6 +70,12 @@ export const SERVICES: ServiceItem[] = [
     title: "Pemasangan CCTV",
     description:
       "Pemasangan kamera pengawas untuk rumah, toko, dan kantor, termasuk penataan kabel dan pengaturan perekam.",
+  },
+  {
+    id: "ac-repair",
+    title: "Perbaikan AC",
+    description:
+      "Perbaikan AC tidak dingin, bocor air, kendala kelistrikan dan terminal kabel, serta pengecekan dan isi ulang freon.",
   },
   {
     id: "ac",
