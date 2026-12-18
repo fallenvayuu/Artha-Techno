@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandMark, WhatsAppIcon } from "@/components/Icons";
 import { NAV_LINKS, WHATSAPP_URL } from "@/data/site";
 
 export function Navbar() {
+  const headerRef = useRef<HTMLElement>(null);
+  const topNavRef = useRef<HTMLElement>(null);
+  const navGliderRef = useRef<HTMLSpanElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -13,14 +16,40 @@ export function Navbar() {
         setMenuOpen(false);
       }
     };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!menuOpen) return;
+      const headerEl = headerRef.current;
+      if (headerEl && !headerEl.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [menuOpen]);
+
+  const moveTopNavGlider = (el: HTMLAnchorElement) => {
+    const glider = navGliderRef.current;
+    if (!glider) return;
+    glider.style.width = `${el.offsetWidth}px`;
+    glider.style.height = `${el.offsetHeight}px`;
+    glider.style.transform = `translate3d(${el.offsetLeft}px, ${el.offsetTop}px, 0)`;
+    glider.style.opacity = "1";
+  };
+
+  const hideTopNavGlider = () => {
+    const glider = navGliderRef.current;
+    if (!glider) return;
+    glider.style.opacity = "0";
+  };
 
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="top">
+    <header ref={headerRef} className="top">
       <div className="wrap">
         <div className="top-glass-bar">
           <a
@@ -36,9 +65,25 @@ export function Navbar() {
             </span>
           </a>
 
-          <nav className="top-nav" aria-label="Navigasi utama">
+          <nav
+            ref={topNavRef}
+            className="top-nav"
+            aria-label="Navigasi utama"
+            onMouseLeave={hideTopNavGlider}
+          >
+            <span
+              ref={navGliderRef}
+              className="top-nav-glider"
+              aria-hidden="true"
+            />
             {NAV_LINKS.map((link) => (
-              <a key={link.href} href={link.href}>
+              <a
+                key={link.href}
+                href={link.href}
+                onMouseEnter={(e) => moveTopNavGlider(e.currentTarget)}
+                onFocus={(e) => moveTopNavGlider(e.currentTarget)}
+                onBlur={hideTopNavGlider}
+              >
                 {link.label}
               </a>
             ))}
@@ -72,11 +117,17 @@ export function Navbar() {
           id="mobile-nav-drawer"
           className={`mobile-drawer ${menuOpen ? "is-open" : ""}`}
           aria-label="Menu navigasi seluler"
-          hidden={!menuOpen}
+          aria-hidden={!menuOpen}
         >
           <div className="mobile-drawer-links">
-            {NAV_LINKS.map((link) => (
-              <a key={link.href} href={link.href} onClick={closeMenu}>
+            {NAV_LINKS.map((link, idx) => (
+              <a
+                key={link.href}
+                href={link.href}
+                tabIndex={menuOpen ? 0 : -1}
+                style={{ transitionDelay: menuOpen ? `${idx * 28}ms` : "0ms" }}
+                onClick={closeMenu}
+              >
                 {link.label}
               </a>
             ))}
@@ -86,6 +137,10 @@ export function Navbar() {
             href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
+            tabIndex={menuOpen ? 0 : -1}
+            style={{
+              transitionDelay: menuOpen ? `${NAV_LINKS.length * 28}ms` : "0ms",
+            }}
             onClick={closeMenu}
           >
             <WhatsAppIcon />

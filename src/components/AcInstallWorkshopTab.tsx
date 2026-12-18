@@ -106,7 +106,7 @@ export function AcInstallWorkshopTab() {
       }
 
       if (progressRef.current) {
-        progressRef.current.style.width = `${(sec / 10) * 100}%`;
+        progressRef.current.style.transform = `scaleX(${sec / 10})`;
       }
 
       // Technician glides horizontally from indoor wall work (0-3.5s) to outdoor work (5-8s)
@@ -364,9 +364,12 @@ export function AcInstallWorkshopTab() {
         }
         .aci-progress-fill {
           height: 100%;
-          width: 0%;
+          width: 100%;
+          transform: scaleX(0);
+          transform-origin: left center;
           border-radius: 999px;
           background: linear-gradient(90deg, #2dd4bf 0%, #22c55e 100%);
+          will-change: transform;
         }
         @media (prefers-reduced-motion: reduce) {
           .aci-ease {

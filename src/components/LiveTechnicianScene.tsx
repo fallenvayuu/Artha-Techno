@@ -20,10 +20,45 @@ const MODE_LABELS: { id: StationMode; label: string }[] = [
 
 export function LiveTechnicianScene() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const tabsListRef = useRef<HTMLDivElement>(null);
+  const gliderRef = useRef<HTMLSpanElement>(null);
+  const tabBtnRefs = useRef<Record<StationMode, HTMLButtonElement | null>>({
+    "laptop-pc": null,
+    cctv: null,
+    printer: null,
+    "ac-repair": null,
+    ac: null,
+  });
   const [mode, setMode] = useState<StationMode>("laptop-pc");
+  const [gliderReady, setGliderReady] = useState(false);
   const [lpScene, setLpScene] = useState(0);
   const [cctvScene, setCctvScene] = useState(0);
   const [prScene, setPrScene] = useState(0);
+
+  // Sync sliding pill indicator across desktop & wrapped mobile tab bar
+  useEffect(() => {
+    const tabsEl = tabsListRef.current;
+    const gliderEl = gliderRef.current;
+    const activeBtn = tabBtnRefs.current[mode];
+    if (!tabsEl || !gliderEl || !activeBtn) return;
+
+    const syncGlider = () => {
+      gliderEl.style.width = `${activeBtn.offsetWidth}px`;
+      gliderEl.style.height = `${activeBtn.offsetHeight}px`;
+      gliderEl.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
+    };
+
+    syncGlider();
+    if (!gliderReady) {
+      setGliderReady(true);
+    }
+
+    if ("ResizeObserver" in window) {
+      const ro = new ResizeObserver(syncGlider);
+      ro.observe(tabsEl);
+      return () => ro.disconnect();
+    }
+  }, [mode, gliderReady]);
 
   // Run section entrance only once on initial mount, never on tab click
   useEffect(() => {
@@ -150,6 +185,8 @@ export function LiveTechnicianScene() {
           .set("[data-lp-pc-brush]", { opacity: 0, x: 0, rotation: 0 }, 0)
           .set("[data-lp-pc-fan-blades]", { rotation: 0, transformOrigin: "50% 50%" }, 0)
           .set("[data-lp-thumbsup]", { opacity: 0, scale: 0.6 }, 0)
+          .set("[data-stage-progress]", { scaleX: 0, transformOrigin: "0% 50%" }, 0)
+          .to("[data-stage-progress]", { scaleX: 1, duration: 10, ease: "none" }, 0)
 
           // Slow camera zoom-in across Scenes 1-2 (0 - 6.8s)
           .to(
@@ -297,6 +334,8 @@ export function LiveTechnicianScene() {
           .set("[data-cctv-cone]", { opacity: 0, scaleX: 0.3, transformOrigin: "0% 35%" }, 0)
           .set("[data-cctv-monitor-glow]", { opacity: 0.2 }, 0)
           .set("[data-cctv-phone-glow]", { opacity: 0.15 }, 0)
+          .set("[data-stage-progress]", { scaleX: 0, transformOrigin: "0% 50%" }, 0)
+          .to("[data-stage-progress]", { scaleX: 1, duration: 10, ease: "none" }, 0)
 
           // Slow camera zoom-in across Scenes 1-2 (0 - 6.0s)
           .to(
@@ -398,6 +437,8 @@ export function LiveTechnicianScene() {
           .set("[data-pr-head]", { x: 0 }, 0)
           .set("[data-pr-paper]", { y: -88, opacity: 0 }, 0)
           .set("[data-pr-thumbsup]", { opacity: 0, scale: 0.6 }, 0)
+          .set("[data-stage-progress]", { scaleX: 0, transformOrigin: "0% 50%" }, 0)
+          .to("[data-stage-progress]", { scaleX: 1, duration: 10, ease: "none" }, 0)
 
           // Slow camera zoom-in across Scene 1 (0 - 3.0s)
           .to(
@@ -592,13 +633,23 @@ export function LiveTechnicianScene() {
         </div>
 
         <div
-          className="workshop-tabs"
+          ref={tabsListRef}
+          className={`workshop-tabs ${gliderReady ? "has-glider" : ""}`}
           role="tablist"
           aria-label="Pilih animasi layanan Artha Techno"
         >
+          <span
+            ref={gliderRef}
+            className="tab-glider"
+            aria-hidden="true"
+            style={{ opacity: gliderReady ? 1 : 0 }}
+          />
           {MODE_LABELS.map((item) => (
             <button
               key={item.id}
+              ref={(el) => {
+                tabBtnRefs.current[item.id] = el;
+              }}
               type="button"
               role="tab"
               aria-selected={mode === item.id}
@@ -624,10 +675,18 @@ export function LiveTechnicianScene() {
           </div>
 
           <div className="workshop-telemetry">
-            {cards?.map((card) => (
+            {cards?.map((card, idx) => (
               <div key={card.label} className="telemetry-card">
                 <span className="telemetry-label">{card.label}</span>
                 <strong className="telemetry-value">{card.value}</strong>
+                {idx === 2 && (
+                  <div className="telemetry-progress-track" aria-hidden="true">
+                    <div
+                      data-stage-progress
+                      className="telemetry-progress-fill"
+                    />
+                  </div>
+                )}
               </div>
             ))}
           </div>

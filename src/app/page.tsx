@@ -168,9 +168,6 @@ export default function HomePage() {
         <section className="contact" id="kontak">
           <div className="wrap">
             <div className="copy">
-              <p className="eyebrow" data-scroll-fade>
-                Kontak
-              </p>
               <SplitTextReveal
                 as="h2"
                 text="Hubungi Artha Techno hari ini."

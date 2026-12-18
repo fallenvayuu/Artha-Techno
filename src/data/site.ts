@@ -43,7 +43,6 @@ export const NAV_LINKS: NavLinkItem[] = [
   { href: "#workshop", label: "Workshop" },
   { href: "#layanan", label: "Layanan" },
   { href: "#cara-order", label: "Cara Order" },
-  { href: "#kontak", label: "Kontak" },
 ];
 
 export const SERVICES: ServiceItem[] = [

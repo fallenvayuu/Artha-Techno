@@ -386,16 +386,37 @@ header.top .wrap {
 }
 
 .top-nav {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.top-nav-glider {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease;
 }
 
 .top-nav a {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -404,12 +425,15 @@ header.top .wrap {
   font-size: 14px;
   font-weight: 500;
   color: rgba(244, 242, 238, 0.86);
-  transition: background 0.25s ease, color 0.25s ease;
+  transition: color 0.18s ease, transform 0.16s ease;
 }
 
 .top-nav a:hover {
-  background: rgba(255, 255, 255, 0.14);
   color: #fff;
+}
+
+.top-nav a:active {
+  transform: scale(0.96);
 }
 
 /* Hamburger button (hidden on desktop, >= 44x44px on mobile) */
@@ -425,17 +449,25 @@ header.top .wrap {
   height: 44px;
   padding: 0;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
   color: var(--paper);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.25s ease, border-color 0.25s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hamburger-btn:hover {
   background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(94, 224, 207, 0.5);
+  border-color: rgba(94, 224, 207, 0.52);
+}
+
+.hamburger-btn:active {
+  transform: scale(0.9);
 }
 
 .hamburger-line {
@@ -443,7 +475,9 @@ header.top .wrap {
   height: 2px;
   border-radius: 2px;
   background: var(--paper);
-  transition: transform 0.28s ease, opacity 0.2s ease;
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease;
 }
 
 .hamburger-btn.is-open .hamburger-line:nth-child(1) {
@@ -452,36 +486,76 @@ header.top .wrap {
 
 .hamburger-btn.is-open .hamburger-line:nth-child(2) {
   opacity: 0;
+  transform: scaleX(0);
 }
 
 .hamburger-btn.is-open .hamburger-line:nth-child(3) {
   transform: translateY(-7px) rotate(-45deg);
 }
 
-/* Mobile Liquid Glass Drawer */
+/* Mobile / Compact Liquid Glass Drawer (GPU-composited open & close animation) */
 .mobile-drawer {
   position: absolute;
   left: 32px;
   right: 32px;
   top: calc(100% + 8px);
-  pointer-events: auto;
   padding: 14px;
-  border-radius: 24px;
+  border-radius: 26px;
   background: linear-gradient(
     145deg,
-    rgba(18, 22, 24, 0.94) 0%,
-    rgba(24, 32, 34, 0.9) 100%
+    rgba(22, 36, 36, 0.82) 0%,
+    rgba(13, 24, 24, 0.78) 54%,
+    rgba(18, 42, 40, 0.8) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
   box-shadow:
-    0 24px 48px -16px rgba(0, 0, 0, 0.58),
-    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    0 24px 48px -16px rgba(0, 0, 0, 0.55),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 1px rgba(94, 224, 207, 0.18);
   color: var(--paper);
+  overflow: hidden;
+  contain: layout style;
+  transform-origin: calc(100% - 28px) top;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -10px, 0) scale(0.96);
+  will-change: transform, opacity;
+  transition:
+    opacity 0.2s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.24s;
+}
+
+.mobile-drawer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.03) 28%,
+    transparent 56%
+  );
+  pointer-events: none;
+}
+
+.mobile-drawer.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 .mobile-drawer-links {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: 6px;
   margin-bottom: 12px;
@@ -497,17 +571,42 @@ header.top .wrap {
   font-size: 15px;
   font-weight: 500;
   color: var(--paper);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: background 0.25s ease;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition:
+    opacity 0.2s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.18s ease;
 }
 
-.mobile-drawer-links a:hover {
-  background: rgba(94, 224, 207, 0.16);
+.mobile-drawer.is-open .mobile-drawer-links a {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.mobile-drawer-links a:hover,
+.mobile-drawer-links a:active {
+  background: rgba(94, 224, 207, 0.2);
 }
 
 .mobile-drawer-cta {
+  position: relative;
+  z-index: 1;
   width: 100%;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition:
+    opacity 0.2s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease;
+}
+
+.mobile-drawer.is-open .mobile-drawer-cta {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 /* Hero Section with Animated Customer-Kasir-Teknisi Story Background */
@@ -867,17 +966,45 @@ header.top .wrap {
 }
 
 .workshop-tabs {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   padding: 5px;
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   max-width: 100%;
+  contain: layout style;
+}
+
+.tab-glider {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(94, 224, 207, 0.34) 0%,
+    rgba(11, 107, 115, 0.5) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 6px 16px -6px rgba(45, 212, 191, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+  will-change: transform;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.15s ease;
 }
 
 .glass-tab {
+  position: relative;
+  z-index: 1;
   appearance: none;
   border: 0;
   cursor: pointer;
@@ -892,7 +1019,7 @@ header.top .wrap {
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
-  transition: background 0.16s ease, color 0.16s ease;
+  transition: color 0.18s ease, background 0.16s ease;
 }
 
 .glass-tab:hover {
@@ -904,6 +1031,12 @@ header.top .wrap {
   background: linear-gradient(135deg, rgba(94, 224, 207, 0.28), rgba(11, 107, 115, 0.45));
   color: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.workshop-tabs.has-glider .glass-tab.is-active,
+.workshop-tabs.has-glider .glass-tab.is-active:hover {
+  background: transparent;
+  box-shadow: none;
 }
 
 .workshop-stage {
@@ -972,6 +1105,25 @@ header.top .wrap {
   font-weight: 600;
   font-size: 15px;
   color: #f4f2ee;
+}
+
+.telemetry-progress-track {
+  margin-top: 8px;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.telemetry-progress-fill {
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2dd4bf 0%, #22c55e 100%);
+  will-change: transform;
 }
 
 /* Services Section — Liquid Glass Cards */
@@ -1780,6 +1932,17 @@ footer .wrap {
     animation: none;
   }
 
+  .telemetry-progress-fill {
+    transform: scaleX(1);
+  }
+
+  .tab-glider,
+  .top-nav-glider,
+  .hamburger-btn,
+  .hamburger-line,
+  .mobile-drawer,
+  .mobile-drawer-links a,
+  .mobile-drawer-cta,
   .btn,
   .card,
   .steps li {

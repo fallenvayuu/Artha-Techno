@@ -98,7 +98,7 @@ export function AcRepairWorkshopTab() {
       }
 
       if (progressRef.current) {
-        progressRef.current.style.width = `${(sec / 10) * 100}%`;
+        progressRef.current.style.transform = `scaleX(${sec / 10})`;
       }
 
       // 0 - 1.5s: Technician walks in
@@ -352,9 +352,12 @@ export function AcRepairWorkshopTab() {
         }
         .ac-progress-fill {
           height: 100%;
-          width: 0%;
+          width: 100%;
+          transform: scaleX(0);
+          transform-origin: left center;
           border-radius: 999px;
           background: linear-gradient(90deg, #2dd4bf 0%, #22c55e 100%);
+          will-change: transform;
         }
         @media (prefers-reduced-motion: reduce) {
           .ac-anim-ease {
