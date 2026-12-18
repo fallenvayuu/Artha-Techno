@@ -7,6 +7,7 @@ import {
 import { LiveTechnicianScene } from "@/components/LiveTechnicianScene";
 import { MotionOrchestrator } from "@/components/MotionOrchestrator";
 import { Navbar } from "@/components/Navbar";
+import { SplashScreen } from "@/components/SplashScreen";
 import { SplitTextReveal } from "@/components/SplitTextReveal";
 import {
   ADDRESS,
@@ -21,6 +22,7 @@ import {
 export default function HomePage() {
   return (
     <div className="page-shell">
+      <SplashScreen />
       <MotionOrchestrator />
 
       {/* Ambient refractive layer for iOS 27 Liquid Glass */}
