@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -18,17 +18,46 @@ const MODE_LABELS: { id: StationMode; label: string }[] = [
 export function LiveTechnicianScene() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<StationMode>("laptop-pc");
-  const [tick, setTick] = useState(0);
   const [acScene, setAcScene] = useState(0);
   const [lpScene, setLpScene] = useState(0);
   const [cctvScene, setCctvScene] = useState(0);
   const [prScene, setPrScene] = useState(0);
 
+  // Run section entrance only once on initial mount, never on tab click
   useEffect(() => {
-    const interval = window.setInterval(() => {
-      setTick((prev) => (prev + 1) % 3);
-    }, 3200);
-    return () => window.clearInterval(interval);
+    const root = containerRef.current;
+    if (!root) return;
+
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReduced) return;
+
+    const isLowPower =
+      window.innerWidth <= 900 ||
+      window.matchMedia("(pointer: coarse)").matches;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        root,
+        isLowPower ? { y: 24, opacity: 0 } : { y: 40, opacity: 0, scale: 0.97 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: isLowPower ? 0.55 : 0.85,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: root,
+            start: "top 86%",
+            once: true,
+          },
+        }
+      );
+    }, containerRef);
+
+    return () => ctx.revert();
   }, []);
 
   useEffect(() => {
@@ -40,65 +69,67 @@ export function LiveTechnicianScene() {
     ).matches;
     if (prefersReduced) return;
 
+    let observer: IntersectionObserver | null = null;
+    const activeAnims: gsap.core.Animation[] = [];
+
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        root,
-        { y: 40, opacity: 0, scale: 0.97 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.9,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: root,
-            start: "top 86%",
-            once: true,
-          },
-        }
-      );
-
       // Shared rotating fans (Laptop, PC, AC outdoor condenser)
-      gsap.to("[data-fan-spin]", {
-        rotation: 360,
-        duration: 1.4,
-        repeat: -1,
-        ease: "none",
-        transformOrigin: "50% 50%",
-      });
+      if (root.querySelector("[data-fan-spin]")) {
+        activeAnims.push(
+          gsap.to("[data-fan-spin]", {
+            rotation: 360,
+            duration: 1.4,
+            repeat: -1,
+            ease: "none",
+            transformOrigin: "50% 50%",
+          })
+        );
+      }
 
-      gsap.to("[data-fan-spin-slow]", {
-        rotation: 360,
-        duration: 2.2,
-        repeat: -1,
-        ease: "none",
-        transformOrigin: "50% 50%",
-      });
+      if (root.querySelector("[data-fan-spin-slow]")) {
+        activeAnims.push(
+          gsap.to("[data-fan-spin-slow]", {
+            rotation: 360,
+            duration: 2.2,
+            repeat: -1,
+            ease: "none",
+            transformOrigin: "50% 50%",
+          })
+        );
+      }
 
       // Technician subtle breathing & focused head movement
-      gsap.to("[data-tech-torso]", {
-        y: -2.5,
-        duration: 2.1,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
+      if (root.querySelector("[data-tech-torso]")) {
+        activeAnims.push(
+          gsap.to("[data-tech-torso]", {
+            y: -2.5,
+            duration: 2.1,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          })
+        );
+      }
 
-      gsap.to("[data-tech-head]", {
-        rotation: -3,
-        y: 1.5,
-        duration: 2.6,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-        transformOrigin: "50% 80%",
-      });
+      if (root.querySelector("[data-tech-head]")) {
+        activeAnims.push(
+          gsap.to("[data-tech-head]", {
+            rotation: -3,
+            y: 1.5,
+            duration: 2.6,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            transformOrigin: "50% 80%",
+          })
+        );
+      }
 
       // Laptop & PC 10-second 3-scene repair workshop storyboard
       const lpCamera = root.querySelector<HTMLElement>("[data-lp-camera]");
       if (lpCamera) {
         const lpTl = gsap.timeline({ repeat: -1 });
+        activeAnims.push(lpTl);
 
         // Initial states at t=0
         lpTl
@@ -226,25 +257,27 @@ export function LiveTechnicianScene() {
       // CCTV 10-second 3-scene installation storyboard
       const cctvCamera = root.querySelector<HTMLElement>("[data-cctv-camera]");
       if (cctvCamera) {
-        gsap.to("[data-cctv-rec]", {
-          opacity: 0.2,
-          duration: 0.7,
-          repeat: -1,
-          yoyo: true,
-          ease: "power1.inOut",
-        });
-
-        gsap.to("[data-cctv-detect]", {
-          scale: 1.06,
-          opacity: 0.95,
-          duration: 1.1,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          transformOrigin: "50% 50%",
-        });
+        activeAnims.push(
+          gsap.to("[data-cctv-rec]", {
+            opacity: 0.2,
+            duration: 0.7,
+            repeat: -1,
+            yoyo: true,
+            ease: "power1.inOut",
+          }),
+          gsap.to("[data-cctv-detect]", {
+            scale: 1.06,
+            opacity: 0.95,
+            duration: 1.1,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            transformOrigin: "50% 50%",
+          })
+        );
 
         const cctvTl = gsap.timeline({ repeat: -1 });
+        activeAnims.push(cctvTl);
 
         // Initial states at t=0
         cctvTl
@@ -341,6 +374,7 @@ export function LiveTechnicianScene() {
       const prCamera = root.querySelector<HTMLElement>("[data-pr-camera]");
       if (prCamera) {
         const prTl = gsap.timeline({ repeat: -1 });
+        activeAnims.push(prTl);
 
         // Initial states at t=0
         prTl
@@ -463,6 +497,7 @@ export function LiveTechnicianScene() {
       const acCamera = root.querySelector<HTMLElement>("[data-ac-camera]");
       if (acCamera) {
         const acTl = gsap.timeline({ repeat: -1 });
+        activeAnims.push(acTl);
 
         // Continuous slow camera zoom-in across 0-10s
         acTl.fromTo(
@@ -591,7 +626,28 @@ export function LiveTechnicianScene() {
       }
     }, containerRef);
 
-    return () => ctx.revert();
+    if ("IntersectionObserver" in window && activeAnims.length) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          activeAnims.forEach((anim) => {
+            if (entry.isIntersecting) {
+              anim.resume();
+            } else {
+              anim.pause();
+            }
+          });
+        },
+        { rootMargin: "120px 0px" }
+      );
+      observer.observe(root);
+    }
+
+    return () => {
+      observer?.disconnect();
+      ctx.revert();
+    };
   }, [mode]);
 
   const telemetryByMode: Record<
@@ -695,7 +751,26 @@ export function LiveTechnicianScene() {
       </div>
 
       <div className="workshop-stage">
-        {mode === "laptop-pc" && (
+        {mode === "laptop-pc" && <LaptopPcStage />}
+        {mode === "cctv" && <CctvStage />}
+        {mode === "printer" && <PrinterStage />}
+        {mode === "ac" && <AcStage />}
+      </div>
+
+      <div className="workshop-telemetry">
+        {cards.map((card) => (
+          <div key={card.label} className="telemetry-card">
+            <span className="telemetry-label">{card.label}</span>
+            <strong className="telemetry-value">{card.value}</strong>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const LaptopPcStage = memo(function LaptopPcStage() {
+  return (
           <svg
             viewBox="0 0 960 540"
             role="img"
@@ -1126,9 +1201,11 @@ export function LiveTechnicianScene() {
               </g>
             </g>
           </svg>
-        )}
+  );
+});
 
-        {mode === "cctv" && (
+const CctvStage = memo(function CctvStage() {
+  return (
           <svg
             viewBox="0 0 960 540"
             role="img"
@@ -1504,9 +1581,11 @@ export function LiveTechnicianScene() {
               </g>
             </g>
           </svg>
-        )}
+  );
+});
 
-        {mode === "printer" && (
+const PrinterStage = memo(function PrinterStage() {
+  return (
           <svg
             viewBox="0 0 960 540"
             role="img"
@@ -1898,9 +1977,11 @@ export function LiveTechnicianScene() {
               </g>
             </g>
           </svg>
-        )}
+  );
+});
 
-        {mode === "ac" && (
+const AcStage = memo(function AcStage() {
+  return (
           <svg
             viewBox="0 0 960 540"
             role="img"
@@ -2339,17 +2420,5 @@ export function LiveTechnicianScene() {
               </g>
             </g>
           </svg>
-        )}
-      </div>
-
-      <div className="workshop-telemetry">
-        {cards.map((card) => (
-          <div key={card.label} className="telemetry-card">
-            <span className="telemetry-label">{card.label}</span>
-            <strong className="telemetry-value">{card.value}</strong>
-          </div>
-        ))}
-      </div>
-    </div>
   );
-}
+});

@@ -46,23 +46,31 @@ export function SplitTextReveal({
       return;
     }
 
+    const isLowPower =
+      window.innerWidth <= 900 ||
+      window.matchMedia("(pointer: coarse)").matches;
+
     const ctx = gsap.context(() => {
-      const fromVars: gsap.TweenVars = {
-        yPercent: 115,
-        opacity: 0,
-        rotateX: -24,
-        filter: "blur(6px)",
-      };
+      const fromVars: gsap.TweenVars = isLowPower
+        ? {
+            yPercent: 100,
+            opacity: 0,
+          }
+        : {
+            yPercent: 115,
+            opacity: 0,
+            rotateX: -24,
+            filter: "blur(6px)",
+          };
 
       const toVars: gsap.TweenVars = {
         yPercent: 0,
         opacity: 1,
-        rotateX: 0,
-        filter: "blur(0px)",
-        duration: 0.8,
-        stagger,
-        delay,
-        ease: "power4.out",
+        ...(isLowPower ? {} : { rotateX: 0, filter: "blur(0px)" }),
+        duration: isLowPower ? 0.55 : 0.8,
+        stagger: isLowPower ? Math.min(stagger, 0.035) : stagger,
+        delay: isLowPower ? Math.min(delay, 0.04) : delay,
+        ease: isLowPower ? "power3.out" : "power4.out",
         clearProps: "filter,transform",
       };
 

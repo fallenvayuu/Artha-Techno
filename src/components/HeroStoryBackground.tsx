@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
 interface StoryCue {
@@ -55,12 +55,16 @@ export function HeroStoryBackground() {
     ).matches;
     if (prefersReduced) return;
 
+    let observer: IntersectionObserver | null = null;
+    let timelineRef: gsap.core.Timeline | null = null;
+
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         repeat: -1,
         repeatDelay: 0.8,
         defaults: { ease: "power2.inOut" },
       });
+      timelineRef = tl;
 
       tl.call(() => setCue(CUES.enter))
         .set("[data-story-customer]", { x: -110, opacity: 0 })
@@ -246,11 +250,43 @@ export function HeroStoryBackground() {
         });
     }, rootRef);
 
-    return () => ctx.revert();
+    if ("IntersectionObserver" in window && timelineRef) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry || !timelineRef) return;
+          if (entry.isIntersecting) {
+            timelineRef.play();
+          } else {
+            timelineRef.pause();
+          }
+        },
+        { rootMargin: "80px 0px" }
+      );
+      observer.observe(root);
+    }
+
+    return () => {
+      observer?.disconnect();
+      ctx.revert();
+    };
   }, []);
 
   return (
     <div ref={rootRef} className="hero-story-bg" aria-hidden="true">
+      <HeroStorySvg />
+
+      {/* Mobile Live Story Caption Pill (shown only on mobile viewport) */}
+      <div className={`hero-story-caption tone-${cue.tone}`}>
+        <span className="hero-story-speaker">{cue.speaker}</span>
+        <p className="hero-story-line">{cue.line}</p>
+      </div>
+    </div>
+  );
+}
+
+const HeroStorySvg = memo(function HeroStorySvg() {
+  return (
       <svg
         viewBox="0 0 960 480"
         preserveAspectRatio="xMidYMid slice"
@@ -731,12 +767,5 @@ export function HeroStoryBackground() {
           </g>
         </g>
       </svg>
-
-      {/* Mobile Live Story Caption Pill (shown only on mobile viewport) */}
-      <div className={`hero-story-caption tone-${cue.tone}`}>
-        <span className="hero-story-speaker">{cue.speaker}</span>
-        <p className="hero-story-line">{cue.line}</p>
-      </div>
-    </div>
   );
-}
+});

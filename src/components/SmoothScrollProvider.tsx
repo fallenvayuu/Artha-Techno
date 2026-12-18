@@ -21,22 +21,30 @@ export function SmoothScrollProvider({
       return;
     }
 
-    const lenis = new Lenis({
-      duration: 1.25,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.5,
-    });
+    gsap.ticker.lagSmoothing(500, 33);
 
-    lenis.on("scroll", ScrollTrigger.update);
+    const isCoarseTouch = window.matchMedia(
+      "(hover: none) and (pointer: coarse)"
+    ).matches;
+
+    const lenis = isCoarseTouch
+      ? null
+      : new Lenis({
+          duration: 1.25,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+          wheelMultiplier: 0.95,
+        });
+
+    lenis?.on("scroll", ScrollTrigger.update);
 
     const updateLenis = (time: number) => {
-      lenis.raf(time * 1000);
+      lenis?.raf(time * 1000);
     };
 
-    gsap.ticker.add(updateLenis);
-    gsap.ticker.lagSmoothing(0);
+    if (lenis) {
+      gsap.ticker.add(updateLenis);
+    }
 
     const handleAnchorClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
@@ -48,14 +56,24 @@ export function SmoothScrollProvider({
 
       if (href === "#") {
         event.preventDefault();
-        lenis.scrollTo(0);
+        if (lenis) {
+          lenis.scrollTo(0);
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
         return;
       }
 
       const section = document.querySelector(href);
       if (section instanceof HTMLElement) {
         event.preventDefault();
-        lenis.scrollTo(section, { offset: -88 });
+        if (lenis) {
+          lenis.scrollTo(section, { offset: -88 });
+        } else {
+          const top =
+            section.getBoundingClientRect().top + window.scrollY - 76;
+          window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+        }
       }
     };
 
@@ -68,8 +86,10 @@ export function SmoothScrollProvider({
     return () => {
       window.clearTimeout(refreshTimer);
       document.removeEventListener("click", handleAnchorClick);
-      gsap.ticker.remove(updateLenis);
-      lenis.destroy();
+      if (lenis) {
+        gsap.ticker.remove(updateLenis);
+        lenis.destroy();
+      }
     };
   }, []);
 
